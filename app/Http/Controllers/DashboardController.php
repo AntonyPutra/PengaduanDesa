@@ -26,12 +26,9 @@ class DashboardController extends Controller
             ->get();
 
         // Ambil data tren laporan bulanan
-        $monthlyData = Complaint::select(
-                DB::raw("DATE_FORMAT(created_at, '%M') as month"),
-                DB::raw('count(*) as total')
-            )
-            ->groupBy('month')
-            ->orderBy('created_at', 'asc')
+        $monthlyData = Complaint::selectRaw("DATE_FORMAT(created_at, '%M') as month, COUNT(*) as total")
+            ->groupByRaw("DATE_FORMAT(created_at, '%M'), DATE_FORMAT(created_at, '%m')")
+            ->orderByRaw("DATE_FORMAT(created_at, '%m') asc")
             ->get();
 
         return view('admin.dashboard', compact('counts', 'categoryData', 'monthlyData'));
